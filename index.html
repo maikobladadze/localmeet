@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LocalMeet — ვიდეო კონფერენცია</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --bg: #0a0d12;
+    --bg2: #111520;
+    --bg3: #181d2a;
+    --surface: #1e2436;
+    --surface2: #252c40;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --accent: #4f8ef7;
+    --accent2: #3d7ae8;
+    --green: #2dd4a0;
+    --red: #f05c5c;
+    --amber: #f0a430;
+    --text: #e8ecf4;
+    --text2: #8891a8;
+    --text3: #565e75;
+    --radius: 12px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ===== LOBBY ===== */
+  #lobby {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    background: radial-gradient(ellipse at 50% 0%, #1a2340 0%, var(--bg) 60%);
+  }
+
+  .logo-area {
+    text-align: center;
+    margin-bottom: 40px;
+  }
+
+  .logo-icon {
+    width: 64px; height: 64px;
+    background: linear-gradient(135deg, var(--accent), #7c4dff);
+    border-radius: 18px;
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 16px;
+    font-size: 28px;
+  }
+
+  .logo-area h1 {
+    font-size: 32px;
+    font-weight: 600;
+    letter-spacing: -0.5px;
+    background: linear-gradient(90deg, var(--text), #8891a8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .logo-area p { color: var(--text2); font-size: 14px; margin-top: 6px; }
+
+  .lobby-card {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    padding: 32px;
+    width: 430px;
+    max-width: calc(100vw - 32px);
+  }
+
+  .tab-row {
+    display: flex;
+    background: var(--bg3);
+    border-radius: var(--radius-sm);
+    padding: 4px;
+    margin-bottom: 24px;
+    gap: 4px;
+  }
+
+  .tab {
+    flex: 1; padding: 9px;
+    border: none; background: transparent;
+    color: var(--text2);
+    font-family: inherit; font-size: 13px; font-weight: 500;
+    border-radius: 6px; cursor: pointer; transition: all 0.2s;
+  }
+
+  .tab.active { background: var(--surface2); color: var(--text); }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .field { margin-bottom: 14px; }
+
+  .field label {
+    display: block; font-size: 11px; font-weight: 500;
+    color: var(--text2); text-transform: uppercase;
+    letter-spacing: 0.06em; margin-bottom: 7px;
+  }
+
+  .field input {
+    width: 100%; padding: 11px 13px;
+    background: var(--bg3);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    color: var(--text); font-family: inherit; font-size: 15px;
+    outline: none; transition: border-color 0.2s;
+  }
+
+  .field input:focus { border-color: var(--accent); }
+  .field input::placeholder { color: var(--text3); }
+
+  .room-id-display {
+    font-family: 'DM Mono', monospace;
+    font-size: 26px; font-weight: 500;
+    color: var(--accent); letter-spacing: 6px;
+    text-align: center; padding: 16px;
+    background: var(--bg3);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border2);
+    margin-bottom: 8px;
+  }
+
+  .room-id-hint { font-size: 12px; color: var(--text3); text-align: center; margin-bottom: 14px; }
+
+  .copy-btn {
+    width: 100%; padding: 9px;
+    background: transparent;
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    color: var(--text2); font-family: inherit; font-size: 13px;
+    cursor: pointer; transition: all 0.2s; margin-bottom: 14px;
+  }
+
+  .copy-btn:hover { background: var(--surface2); color: var(--text); }
+
+  .btn-primary {
+    width: 100%; padding: 13px;
+    background: var(--accent); border: none;
+    border-radius: var(--radius-sm);
+    color: white; font-family: inherit; font-size: 15px; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+
+  .btn-primary:hover { background: var(--accent2); transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  .divider { height: 1px; background: var(--border); margin: 18px 0; }
+
+  .info-box {
+    background: rgba(79,142,247,0.07);
+    border: 1px solid rgba(79,142,247,0.18);
+    border-radius: var(--radius-sm);
+    padding: 11px 13px;
+    font-size: 12px; color: var(--text2); line-height: 1.6;
+    margin-top: 14px;
+  }
+
+  .info-box strong { color: var(--accent); }
+
+  .ws-status {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; margin-bottom: 16px;
+    padding: 8px 11px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border2);
+    background: var(--bg3);
+  }
+
+  .ws-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--amber); flex-shrink: 0;
+    transition: background 0.3s;
+  }
+
+  .ws-dot.connected { background: var(--green); }
+  .ws-dot.error { background: var(--red); }
+
+  /* ===== CALL UI ===== */
+  #call-ui { display: none; flex-direction: column; height: 100vh; }
+
+  .call-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 18px;
+    background: var(--bg2); border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .call-info { display: flex; align-items: center; gap: 10px; }
+  .meeting-title { font-size: 14px; font-weight: 500; }
+
+  .room-badge {
+    font-family: 'DM Mono', monospace; font-size: 11px;
+    padding: 3px 8px;
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: 4px; color: var(--text2);
+  }
+
+  .call-timer { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--green); }
+
+  .header-right { display: flex; align-items: center; gap: 8px; }
+
+  .participants-count {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 13px; color: var(--text2);
+    padding: 5px 9px; background: var(--surface); border-radius: 6px;
+  }
+
+  .network-badge {
+    display: flex; align-items: center; gap: 5px;
+    font-size: 11px; color: var(--green);
+    padding: 4px 9px;
+    background: rgba(45,212,160,0.08);
+    border: 1px solid rgba(45,212,160,0.2);
+    border-radius: 5px;
+  }
+
+  /* Video */
+  .video-area {
+    flex: 1; display: flex; position: relative; overflow: hidden; background: var(--bg);
+  }
+
+  #video-grid {
+    flex: 1; display: grid; gap: 5px; padding: 5px; align-content: start;
+  }
+
+  .video-tile {
+    background: var(--bg3); border-radius: var(--radius);
+    overflow: hidden; position: relative;
+  }
+
+  .video-tile video {
+    width: 100%; height: 100%; object-fit: cover; display: block;
+  }
+
+  .tile-label {
+    position: absolute; bottom: 10px; left: 10px;
+    background: rgba(0,0,0,0.55); backdrop-filter: blur(4px);
+    padding: 3px 9px; border-radius: 5px; font-size: 12px; font-weight: 500;
+  }
+
+  .mute-indicator {
+    position: absolute; bottom: 10px; right: 10px;
+    width: 26px; height: 26px; background: var(--red);
+    border-radius: 50%; display: none;
+    align-items: center; justify-content: center; font-size: 11px;
+  }
+
+  .video-tile.cam-off .mute-indicator { display: flex; }
+
+  .avatar-placeholder {
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 10px;
+    background: linear-gradient(135deg, var(--bg3), var(--surface));
+    min-height: 180px;
+  }
+
+  .avatar-circle {
+    width: 68px; height: 68px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #7c4dff);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px; font-weight: 600;
+  }
+
+  /* Sidebar */
+  .sidebar {
+    width: 275px; background: var(--bg2);
+    border-left: 1px solid var(--border);
+    display: none; flex-direction: column;
+  }
+
+  .sidebar.open { display: flex; }
+
+  .sidebar-header {
+    padding: 14px 16px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+  }
+
+  .sidebar-header h3 { font-size: 13px; font-weight: 500; }
+
+  .sidebar-close {
+    background: transparent; border: none;
+    color: var(--text2); cursor: pointer; font-size: 17px; padding: 2px 5px;
+  }
+
+  .chat-messages {
+    flex: 1; overflow-y: auto; padding: 10px;
+    display: flex; flex-direction: column; gap: 8px;
+  }
+
+  .chat-msg {
+    background: var(--surface); border-radius: 9px; padding: 9px 11px;
+  }
+
+  .chat-msg.mine { background: rgba(79,142,247,0.1); }
+  .chat-msg .sender { font-size: 11px; font-weight: 600; color: var(--accent); margin-bottom: 3px; }
+  .chat-msg .text { font-size: 13px; line-height: 1.5; }
+  .chat-msg .time { font-size: 10px; color: var(--text3); margin-top: 3px; }
+
+  .sys-msg {
+    text-align: center; font-size: 11px;
+    color: var(--text3); padding: 3px 0;
+  }
+
+  .chat-input-row {
+    padding: 10px; border-top: 1px solid var(--border);
+    display: flex; gap: 7px;
+  }
+
+  .chat-input-row input {
+    flex: 1; padding: 8px 11px;
+    background: var(--bg3); border: 1px solid var(--border2);
+    border-radius: var(--radius-sm); color: var(--text);
+    font-family: inherit; font-size: 13px; outline: none;
+  }
+
+  .chat-input-row input:focus { border-color: var(--accent); }
+
+  .send-btn {
+    width: 34px; height: 34px; background: var(--accent);
+    border: none; border-radius: var(--radius-sm);
+    cursor: pointer; display: flex; align-items: center;
+    justify-content: center; font-size: 15px; color: white;
+    transition: background 0.2s;
+  }
+
+  .send-btn:hover { background: var(--accent2); }
+
+  .participants-list {
+    flex: 1; overflow-y: auto; padding: 10px;
+    display: flex; flex-direction: column; gap: 3px;
+  }
+
+  .participant-item {
+    display: flex; align-items: center; gap: 9px;
+    padding: 7px 9px; border-radius: var(--radius-sm);
+  }
+
+  .participant-item:hover { background: var(--surface); }
+
+  .p-avatar {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #7c4dff);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 600; flex-shrink: 0;
+  }
+
+  .p-name { font-size: 13px; flex: 1; }
+  .p-tag { font-size: 10px; color: var(--text3); }
+
+  /* Controls */
+  .controls-bar {
+    height: 78px; background: var(--bg2);
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    gap: 10px; flex-shrink: 0; padding: 0 16px;
+  }
+
+  .ctrl-wrap { position: relative; padding-bottom: 22px; }
+
+  .ctrl-btn {
+    width: 48px; height: 48px;
+    background: var(--surface); border: 1px solid var(--border2);
+    border-radius: 50%; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 19px; transition: all 0.2s; color: white;
+  }
+
+  .ctrl-btn:hover { background: var(--surface2); }
+  .ctrl-btn.off { background: rgba(240,92,92,0.12); border-color: rgba(240,92,92,0.35); }
+  .ctrl-btn.active { background: rgba(79,142,247,0.12); border-color: rgba(79,142,247,0.35); }
+
+  .ctrl-btn.end-call {
+    background: var(--red); border-color: var(--red);
+    width: 56px; height: 56px; font-size: 21px;
+  }
+
+  .ctrl-btn.end-call:hover { background: #d04040; }
+
+  .ctrl-label {
+    position: absolute; bottom: 2px; left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px; color: var(--text3); white-space: nowrap;
+  }
+
+  /* Waiting overlay */
+  .waiting-overlay {
+    position: absolute; inset: 0;
+    background: rgba(10,13,18,0.88);
+    backdrop-filter: blur(5px);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 14px; z-index: 10;
+  }
+
+  .waiting-overlay.hidden { display: none; }
+
+  .spinner {
+    width: 46px; height: 46px;
+    border: 3px solid var(--border2);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .waiting-overlay h2 { font-size: 19px; font-weight: 500; }
+  .waiting-overlay p { font-size: 13px; color: var(--text2); }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 90px; left: 50%;
+    transform: translateX(-50%);
+    background: var(--surface2); border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    padding: 9px 16px; font-size: 13px; z-index: 200;
+    opacity: 0; transition: opacity 0.3s; pointer-events: none;
+    white-space: nowrap;
+  }
+
+  .toast.show { opacity: 1; }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+  .screen-badge {
+    position: absolute; top: 8px; left: 8px;
+    background: rgba(79,142,247,0.18);
+    border: 1px solid rgba(79,142,247,0.35);
+    padding: 3px 8px; border-radius: 4px;
+    font-size: 11px; color: var(--accent);
+  }
+
+  .error-msg {
+    color: var(--red); font-size: 12px;
+    margin-top: 8px; text-align: center; min-height: 16px;
+  }
+</style>
+</head>
+<body>
+
+<!-- LOBBY -->
+<div id="lobby">
+  <div class="logo-area">
+    <div class="logo-icon">📹</div>
+    <h1>LocalMeet</h1>
+    <p>ვიდეო კონფერენცია ლოკალური ქსელით • WebRTC + WebSocket</p>
+  </div>
+
+  <div class="lobby-card">
+    <!-- Server connection status -->
+    <div class="ws-status">
+      <div class="ws-dot" id="ws-dot"></div>
+      <span id="ws-status-text">სერვერთან კავშირი...</span>
+    </div>
+
+    <div class="tab-row">
+      <button class="tab active" onclick="switchTab('create')">შეხვედრის შექმნა</button>
+      <button class="tab" onclick="switchTab('join')">შეხვედრაში შეერთება</button>
+    </div>
+
+    <!-- CREATE -->
+    <div class="panel active" id="panel-create">
+      <div class="field">
+        <label>თქვენი სახელი</label>
+        <input type="text" id="create-name" placeholder="მაგ. მაია" />
+      </div>
+      <div class="divider"></div>
+      <p style="font-size:12px;color:var(--text2);margin-bottom:10px;">შეხვედრის ID — გაუზიარეთ სხვებს</p>
+      <div class="room-id-display" id="room-id-display">——————</div>
+      <p class="room-id-hint">ამ კოდს გაუზიარეთ კოლეგებს ქსელში</p>
+      <button class="copy-btn" onclick="copyRoomId()">📋  ID-ს კოპირება</button>
+      <button class="btn-primary" id="btn-create" onclick="createRoom()">🚀  შეხვედრის დაწყება</button>
+      <div class="error-msg" id="create-err"></div>
+    </div>
+
+    <!-- JOIN -->
+    <div class="panel" id="panel-join">
+      <div class="field">
+        <label>თქვენი სახელი</label>
+        <input type="text" id="join-name" placeholder="მაგ. გიორგი" />
+      </div>
+      <div class="field">
+        <label>შეხვედრის ID</label>
+        <input type="text" id="join-room-id" placeholder="6-ნიშნა კოდი"
+          maxlength="6"
+          style="text-transform:uppercase;font-family:'DM Mono',monospace;letter-spacing:5px;font-size:20px;"
+          oninput="this.value=this.value.toUpperCase()" />
+      </div>
+      <button class="btn-primary" id="btn-join" onclick="joinRoom()">📞  შეერთება</button>
+      <div class="error-msg" id="join-err"></div>
+      <div class="info-box" style="margin-top:14px;">
+        <strong>💡 შენიშვნა:</strong> ორივე მოწყობილობა <strong>ერთ Wi-Fi ქსელში</strong> უნდა იყოს. სერვერი მიუთითებს სასიგნალო IP-ს.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CALL UI -->
+<div id="call-ui">
+  <div class="call-header">
+    <div class="call-info">
+      <span class="meeting-title" id="meeting-title">LocalMeet</span>
+      <span class="room-badge" id="header-room-id"></span>
+    </div>
+    <div class="network-badge">⚡ LAN • WebRTC P2P</div>
+    <div class="header-right">
+      <span class="call-timer" id="call-timer">00:00</span>
+      <div class="participants-count">👥 <span id="p-count">1</span></div>
+    </div>
+  </div>
+
+  <div class="video-area">
+    <div id="video-grid"></div>
+
+    <div class="waiting-overlay" id="waiting-overlay">
+      <div class="spinner"></div>
+      <h2 id="waiting-title">მოლოდინის რეჟიმი</h2>
+      <p id="waiting-msg">სხვა მონაწილეს ველოდებით...</p>
+      <p style="font-size:12px;color:var(--text3);margin-top:6px;" id="waiting-sub">ID გაუზიარეთ კოლეგებს</p>
+    </div>
+
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-header">
+        <h3 id="sidebar-title">ჩათი</h3>
+        <button class="sidebar-close" onclick="closeSidebar()">✕</button>
+      </div>
+      <div class="chat-messages" id="chat-messages"></div>
+      <div class="chat-input-row" id="chat-input-area">
+        <input type="text" id="chat-input" placeholder="შეტყობინება..."
+          onkeydown="if(event.key==='Enter')sendChat()" />
+        <button class="send-btn" onclick="sendChat()">➤</button>
+      </div>
+      <div class="participants-list" id="participants-list" style="display:none;"></div>
+    </div>
+  </div>
+
+  <div class="controls-bar">
+    <div class="ctrl-wrap">
+      <button class="ctrl-btn" id="btn-mic" onclick="toggleMic()">🎙️</button>
+      <span class="ctrl-label">მიკრ.</span>
+    </div>
+    <div class="ctrl-wrap">
+      <button class="ctrl-btn" id="btn-cam" onclick="toggleCam()">📷</button>
+      <span class="ctrl-label">კამ.</span>
+    </div>
+    <div class="ctrl-wrap">
+      <button class="ctrl-btn" id="btn-screen" onclick="toggleScreen()">🖥️</button>
+      <span class="ctrl-label">ეკრანი</span>
+    </div>
+    <div class="ctrl-wrap">
+      <button class="ctrl-btn" id="btn-chat" onclick="openSidebar('chat')">💬</button>
+      <span class="ctrl-label">ჩათი</span>
+    </div>
+    <div class="ctrl-wrap">
+      <button class="ctrl-btn" id="btn-people" onclick="openSidebar('people')">👥</button>
+      <span class="ctrl-label">მონაწ.</span>
+    </div>
+    <div class="ctrl-wrap">
+      <button class="ctrl-btn end-call" onclick="endCall()">📵</button>
+      <span class="ctrl-label">დასრულება</span>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== WebSocket Signaling =====
+let ws = null;
+let wsReady = false;
+
+function connectWS() {
+  const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+  ws = new WebSocket(`${proto}://${location.host}`);
+
+  ws.onopen = () => {
+    wsReady = true;
+    setWsStatus('connected', '✓ სერვერთან დაკავშირებულია');
+  };
+
+  ws.onclose = () => {
+    wsReady = false;
+    setWsStatus('error', '✗ სერვერი მიუწვდომელია — გადაიტვირთეთ');
+  };
+
+  ws.onerror = () => {
+    setWsStatus('error', '✗ კავშირის შეცდომა');
+  };
+
+  ws.onmessage = (e) => {
+    const msg = JSON.parse(e.data);
+    handleSignal(msg);
+  };
+}
+
+function setWsStatus(state, text) {
+  const dot = document.getElementById('ws-dot');
+  dot.className = 'ws-dot ' + (state === 'connected' ? 'connected' : state === 'error' ? 'error' : '');
+  document.getElementById('ws-status-text').textContent = text;
+}
+
+function wsSend(obj) {
+  if(ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify(obj));
+  }
+}
+
+connectWS();
+
+// ===== STATE =====
+let localStream = null;
+let screenStream = null;
+let pc = null;
+let myName = '';
+let roomId = '';
+let isHost = false;
+let isMicOn = true;
+let isCamOn = true;
+let isScreenOn = false;
+let timerInterval = null;
+let sidebarMode = null;
+let participants = [];
+let remoteName = '';
+let pendingIce = [];
+
+function genId() {
+  return Math.random().toString(36).substr(2,6).toUpperCase();
+}
+
+window.onload = () => {
+  roomId = genId();
+  document.getElementById('room-id-display').textContent = roomId;
+};
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach((t,i) =>
+    t.classList.toggle('active', (i===0&&tab==='create')||(i===1&&tab==='join')));
+  document.getElementById('panel-create').classList.toggle('active', tab==='create');
+  document.getElementById('panel-join').classList.toggle('active', tab==='join');
+}
+
+function copyRoomId() {
+  navigator.clipboard.writeText(roomId).then(() => showToast('ID კოპირებულია ✓'));
+}
+
+// ===== MEDIA =====
+async function getMedia() {
+  try {
+    localStream = await navigator.mediaDevices.getUserMedia({ video:true, audio:true });
+    return true;
+  } catch {
+    try {
+      localStream = await navigator.mediaDevices.getUserMedia({ video:false, audio:true });
+      showToast('კამერა მიუწვდომელია — მხოლოდ აუდიო');
+      return true;
+    } catch {
+      showToast('მედია მოწყობილობა ვერ მოიძებნა');
+      return false;
+    }
+  }
+}
+
+// ===== LOBBY =====
+async function createRoom() {
+  if(!wsReady) { document.getElementById('create-err').textContent = 'სერვერთან კავშირი არ არის'; return; }
+  myName = document.getElementById('create-name').value.trim() || 'სტუმარი';
+  isHost = true;
+  const ok = await getMedia();
+  if(!ok) return;
+  wsSend({ type: 'create-room', roomId, name: myName });
+  enterCallUI();
+  addLocalTile();
+}
+
+async function joinRoom() {
+  if(!wsReady) { document.getElementById('join-err').textContent = 'სერვერთან კავშირი არ არის'; return; }
+  myName = document.getElementById('join-name').value.trim() || 'სტუმარი';
+  const inputId = document.getElementById('join-room-id').value.trim().toUpperCase();
+  if(!inputId || inputId.length < 4) { document.getElementById('join-err').textContent = 'სწორი ID შეიყვანეთ'; return; }
+  roomId = inputId;
+  isHost = false;
+  const ok = await getMedia();
+  if(!ok) return;
+  wsSend({ type: 'join-room', roomId, name: myName });
+  document.getElementById('waiting-title').textContent = 'ვუერთდებით...';
+  document.getElementById('waiting-msg').textContent = 'მასპინძელთან კავშირი...';
+}
+
+// ===== SIGNALING HANDLER =====
+async function handleSignal(msg) {
+  switch(msg.type) {
+
+    case 'room-created':
+      // Host waiting; already in call UI
+      document.getElementById('waiting-msg').textContent = 'სხვა მონაწილეს ველოდებით...';
+      document.getElementById('waiting-sub').textContent = 'ID: ' + roomId;
+      break;
+
+    case 'joined':
+      // Guest: we joined successfully; enter call UI
+      remoteName = msg.hostName;
+      enterCallUI();
+      addLocalTile();
+      document.getElementById('waiting-title').textContent = 'ვუერთდებით...';
+      document.getElementById('waiting-msg').textContent = msg.hostName + '-ს ვუერთდებით';
+      await setupPC();
+      // Guest waits for offer from host
+      break;
+
+    case 'guest-joined':
+      // Host: guest arrived, start WebRTC
+      remoteName = msg.guestName;
+      await setupPC();
+      await sendOffer();
+      break;
+
+    case 'offer':
+      await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+      await drainIce();
+      const answer = await pc.createAnswer();
+      await pc.setLocalDescription(answer);
+      wsSend({ type: 'answer', sdp: answer });
+      break;
+
+    case 'answer':
+      await pc.setRemoteDescription(new RTCSessionDescription(msg.sdp));
+      await drainIce();
+      break;
+
+    case 'ice':
+      if(msg.candidate) {
+        if(pc && pc.remoteDescription) {
+          await pc.addIceCandidate(new RTCIceCandidate(msg.candidate));
+        } else {
+          pendingIce.push(msg.candidate);
+        }
+      }
+      break;
+
+    case 'chat':
+      appendChatMsg(msg.name, msg.text, msg.time, false);
+      break;
+
+    case 'media-state':
+      updateRemoteMediaState(msg);
+      break;
+
+    case 'peer-left':
+      onPeerLeft(msg.name);
+      break;
+
+    case 'error':
+      showToast('❌ ' + msg.msg);
+      document.getElementById('join-err').textContent = msg.msg;
+      document.getElementById('lobby').style.display = 'flex';
+      document.getElementById('call-ui').style.display = 'none';
+      break;
+  }
+}
+
+async function drainIce() {
+  for(const c of pendingIce) {
+    await pc.addIceCandidate(new RTCIceCandidate(c));
+  }
+  pendingIce = [];
+}
+
+// ===== WebRTC =====
+const ICE = [{ urls: 'stun:stun.l.google.com:19302' }];
+
+async function setupPC() {
+  pc = new RTCPeerConnection({ iceServers: ICE });
+
+  if(localStream) localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+
+  pc.onicecandidate = (e) => {
+    wsSend({ type: 'ice', candidate: e.candidate });
+  };
+
+  pc.ontrack = (e) => {
+    addRemoteTile(e.streams[0], remoteName);
+    hideWaiting();
+    onPeerJoined(remoteName);
+  };
+
+  pc.onconnectionstatechange = () => {
+    if(pc.connectionState === 'disconnected' || pc.connectionState === 'failed') {
+      onPeerLeft(remoteName);
+    }
+  };
+}
+
+async function sendOffer() {
+  const offer = await pc.createOffer();
+  await pc.setLocalDescription(offer);
+  wsSend({ type: 'offer', sdp: offer });
+}
+
+function onPeerJoined(name) {
+  if(!participants.find(p => p.name === name && !p.isMe)) {
+    participants.push({ name, isMe: false });
+  }
+  updateParticipantsList();
+  document.getElementById('p-count').textContent = participants.length;
+  showToast(name + ' შეუერთდა 🎉');
+  addSysMsg(name + ' შეუერთდა შეხვედრას');
+}
+
+function onPeerLeft(name) {
+  showToast(name + ' გამოვიდა');
+  addSysMsg(name + ' გამოვიდა');
+  document.getElementById('tile-remote')?.remove();
+  updateGrid();
+  participants = participants.filter(p => p.isMe);
+  updateParticipantsList();
+  document.getElementById('p-count').textContent = '1';
+  document.getElementById('waiting-overlay').classList.remove('hidden');
+  document.getElementById('waiting-title').textContent = 'კავშირი გაწყდა';
+  document.getElementById('waiting-msg').textContent = name + ' გამოვიდა';
+  document.getElementById('waiting-sub').textContent = '';
+}
+
+// ===== CALL UI =====
+function enterCallUI() {
+  document.getElementById('lobby').style.display = 'none';
+  document.getElementById('call-ui').style.display = 'flex';
+  document.getElementById('header-room-id').textContent = roomId;
+  document.getElementById('meeting-title').textContent = myName + '-ის შეხვედრა';
+  participants = [{ name: myName, isMe: true }];
+  updateParticipantsList();
+  startTimer();
+}
+
+function addLocalTile() {
+  const grid = document.getElementById('video-grid');
+  const tile = document.createElement('div');
+  tile.className = 'video-tile';
+  tile.id = 'tile-local';
+
+  if(localStream && localStream.getVideoTracks().length > 0) {
+    const vid = document.createElement('video');
+    vid.srcObject = localStream; vid.autoplay = true; vid.muted = true; vid.playsInline = true;
+    vid.style.minHeight = '180px';
+    tile.appendChild(vid);
+  } else {
+    tile.appendChild(makePlaceholder(myName));
+  }
+
+  tile.insertAdjacentHTML('beforeend',
+    `<div class="tile-label">${myName} (თქვენ)</div>
+     <div class="mute-indicator">📵</div>`);
+  grid.appendChild(tile);
+  updateGrid();
+}
+
+function addRemoteTile(stream, name) {
+  document.getElementById('tile-remote')?.remove();
+  const grid = document.getElementById('video-grid');
+  const tile = document.createElement('div');
+  tile.className = 'video-tile';
+  tile.id = 'tile-remote';
+
+  const vid = document.createElement('video');
+  vid.srcObject = stream; vid.autoplay = true; vid.playsInline = true;
+  vid.style.minHeight = '180px';
+  tile.appendChild(vid);
+  tile.insertAdjacentHTML('beforeend',
+    `<div class="tile-label">${name}</div>
+     <div class="mute-indicator">🔇</div>`);
+  grid.appendChild(tile);
+  updateGrid();
+  document.getElementById('p-count').textContent = grid.children.length;
+}
+
+function makePlaceholder(name) {
+  const d = document.createElement('div');
+  d.className = 'avatar-placeholder';
+  d.innerHTML = `<div class="avatar-circle">${(name[0]||'?').toUpperCase()}</div>
+    <span style="font-size:13px;color:var(--text2)">${name}</span>`;
+  return d;
+}
+
+function updateGrid() {
+  const grid = document.getElementById('video-grid');
+  const n = grid.children.length;
+  grid.style.gridTemplateColumns = n <= 1 ? '1fr' : n <= 2 ? '1fr 1fr' : n <= 4 ? '1fr 1fr' : 'repeat(3,1fr)';
+}
+
+function hideWaiting() {
+  document.getElementById('waiting-overlay').classList.add('hidden');
+}
+
+// ===== CONTROLS =====
+function toggleMic() {
+  isMicOn = !isMicOn;
+  localStream?.getAudioTracks().forEach(t => t.enabled = isMicOn);
+  const btn = document.getElementById('btn-mic');
+  btn.textContent = isMicOn ? '🎙️' : '🔇';
+  btn.classList.toggle('off', !isMicOn);
+  wsSend({ type: 'media-state', mic: isMicOn, cam: isCamOn });
+}
+
+function toggleCam() {
+  isCamOn = !isCamOn;
+  localStream?.getVideoTracks().forEach(t => t.enabled = isCamOn);
+  const btn = document.getElementById('btn-cam');
+  btn.textContent = isCamOn ? '📷' : '🚫';
+  btn.classList.toggle('off', !isCamOn);
+  const tile = document.getElementById('tile-local');
+  if(tile) tile.classList.toggle('cam-off', !isCamOn);
+  wsSend({ type: 'media-state', mic: isMicOn, cam: isCamOn });
+}
+
+async function toggleScreen() {
+  if(!isScreenOn) {
+    try {
+      screenStream = await navigator.mediaDevices.getDisplayMedia({ video: true });
+      const track = screenStream.getVideoTracks()[0];
+      const sender = pc?.getSenders().find(s => s.track?.kind === 'video');
+      if(sender) sender.replaceTrack(track);
+      const localVid = document.querySelector('#tile-local video');
+      if(localVid) localVid.srcObject = screenStream;
+      else document.getElementById('tile-local').prepend(Object.assign(document.createElement('video'), { autoplay:true, muted:true, playsInline:true, srcObject:screenStream }));
+      document.getElementById('tile-local').insertAdjacentHTML('afterbegin','<div class="screen-badge" id="sbadge">🖥️ ეკრანის გაზიარება</div>');
+      track.onended = () => { if(isScreenOn) toggleScreen(); };
+      isScreenOn = true;
+      document.getElementById('btn-screen').classList.add('active');
+      showToast('ეკრანის გაზიარება დაიწყო');
+    } catch { showToast('ეკრანის გაზიარება გაუქმდა'); }
+  } else {
+    const camTrack = localStream?.getVideoTracks()[0];
+    const sender = pc?.getSenders().find(s => s.track?.kind === 'video');
+    if(sender && camTrack) sender.replaceTrack(camTrack);
+    const localVid = document.querySelector('#tile-local video');
+    if(localVid && localStream) localVid.srcObject = localStream;
+    document.getElementById('sbadge')?.remove();
+    screenStream?.getTracks().forEach(t => t.stop());
+    screenStream = null; isScreenOn = false;
+    document.getElementById('btn-screen').classList.remove('active');
+    showToast('ეკრანის გაზიარება დასრულდა');
+  }
+}
+
+function updateRemoteMediaState(msg) {
+  const tile = document.getElementById('tile-remote');
+  if(!tile) return;
+  tile.classList.toggle('cam-off', !msg.cam);
+}
+
+function endCall() {
+  pc?.close(); pc = null;
+  localStream?.getTracks().forEach(t => t.stop());
+  screenStream?.getTracks().forEach(t => t.stop());
+  clearInterval(timerInterval);
+  wsSend({ type: 'leave', roomId });
+
+  document.getElementById('call-ui').style.display = 'none';
+  document.getElementById('lobby').style.display = 'flex';
+  document.getElementById('video-grid').innerHTML = '';
+  document.getElementById('chat-messages').innerHTML = '';
+  document.getElementById('waiting-overlay').classList.remove('hidden');
+  document.getElementById('call-timer').textContent = '00:00';
+  document.getElementById('create-err').textContent = '';
+  document.getElementById('join-err').textContent = '';
+  participants = [];
+
+  roomId = genId();
+  document.getElementById('room-id-display').textContent = roomId;
+  localStream = null; screenStream = null;
+  isMicOn = true; isCamOn = true; isScreenOn = false;
+  document.getElementById('btn-mic').textContent = '🎙️';
+  document.getElementById('btn-cam').textContent = '📷';
+  ['btn-mic','btn-cam','btn-screen','btn-chat','btn-people'].forEach(id =>
+    document.getElementById(id).classList.remove('off','active'));
+}
+
+// ===== SIDEBAR =====
+function openSidebar(mode) {
+  const sb = document.getElementById('sidebar');
+  if(sidebarMode === mode && sb.classList.contains('open')) { closeSidebar(); return; }
+  sb.classList.add('open');
+  sidebarMode = mode;
+  const isChat = mode === 'chat';
+  document.getElementById('sidebar-title').textContent = isChat ? '💬 ჩათი' : '👥 მონაწილეები';
+  document.getElementById('chat-input-area').style.display = isChat ? 'flex' : 'none';
+  document.getElementById('chat-messages').style.display = isChat ? 'flex' : 'none';
+  document.getElementById('participants-list').style.display = isChat ? 'none' : 'flex';
+  document.getElementById('btn-chat').classList.toggle('active', isChat);
+  document.getElementById('btn-people').classList.toggle('active', !isChat);
+  if(!isChat) updateParticipantsList();
+}
+
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('btn-chat').classList.remove('active');
+  document.getElementById('btn-people').classList.remove('active');
+  sidebarMode = null;
+}
+
+function updateParticipantsList() {
+  document.getElementById('participants-list').innerHTML = participants.map(p => `
+    <div class="participant-item">
+      <div class="p-avatar">${(p.name[0]||'?').toUpperCase()}</div>
+      <span class="p-name">${p.name}</span>
+      ${p.isMe ? '<span class="p-tag">თქვენ</span>' : ''}
+    </div>`).join('');
+}
+
+// ===== CHAT =====
+function sendChat() {
+  const inp = document.getElementById('chat-input');
+  const text = inp.value.trim(); if(!text) return;
+  inp.value = '';
+  const time = new Date().toLocaleTimeString('ka-GE',{hour:'2-digit',minute:'2-digit'});
+  appendChatMsg(myName, text, time, true);
+  wsSend({ type: 'chat', name: myName, text, time });
+}
+
+function appendChatMsg(name, text, time, isMe) {
+  const c = document.getElementById('chat-messages');
+  const d = document.createElement('div');
+  d.className = 'chat-msg' + (isMe ? ' mine' : '');
+  d.innerHTML = `<div class="sender">${name}</div><div class="text">${text}</div><div class="time">${time}</div>`;
+  c.appendChild(d);
+  c.scrollTop = c.scrollHeight;
+  if(sidebarMode !== 'chat') {
+    const btn = document.getElementById('btn-chat');
+    btn.style.background = 'rgba(240,164,48,0.15)';
+    btn.style.borderColor = 'rgba(240,164,48,0.4)';
+    setTimeout(() => { btn.style.background = ''; btn.style.borderColor = ''; }, 2500);
+  }
+}
+
+function addSysMsg(text) {
+  const c = document.getElementById('chat-messages');
+  const d = document.createElement('div');
+  d.className = 'sys-msg';
+  d.textContent = '— ' + text + ' —';
+  c.appendChild(d);
+}
+
+// ===== TIMER =====
+function startTimer() {
+  const start = Date.now();
+  timerInterval = setInterval(() => {
+    const s = Math.floor((Date.now()-start)/1000);
+    document.getElementById('call-timer').textContent =
+      String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
+  }, 1000);
+}
+
+// ===== TOAST =====
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+</script>
+</body>
+</html>
